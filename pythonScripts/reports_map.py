@@ -338,6 +338,8 @@ _ASSEMBLY = [
      "prompts": [{"label": "Assembly", "column": "assembly", "kind": TEXT, "required": True}]},
 ]
 
+
+
 QUERIES: dict[tuple[str, str], list[dict]] = {
     # Every BOM report must be narrowed to an assembly (wildcards allowed).
     ("Products", "Bill of Materials"): _ASSEMBLY,
@@ -350,6 +352,10 @@ QUERIES: dict[tuple[str, str], list[dict]] = {
     ("Products", "Where Used"): [
         {"label": "Query By Component",
          "prompts": [{"label": "Component", "column": "component", "kind": TEXT, "required": True}]},
+    ],
+    ("Products", "Engineering Change Notice"): [
+        {"label": "Query By ECN Number",
+         "prompts": [{"label": "ECN Number", "column": "ecnnumber", "kind": TEXT, "required": True}]},
     ],
     ("Products", "Part Cross Reference"): [
         {"label": "Query By Part Number",
@@ -364,6 +370,15 @@ QUERIES: dict[tuple[str, str], list[dict]] = {
          "prompts": [{"label": "Order Date", "column": "orderdate", "kind": DATE_RANGE}]},
          {"label": "Query By SO Number",
          "prompts": [{"label": "SO Number", "column": "sonumber", "kind": TEXT}]}
+    ],
+    ("Demand", "Forecast"): [
+        {"label": "Query By Forecast ID",
+         "prompts": [{"label": "Forecast ID", "column": "forecastid", "kind": TEXT}]}
+       
+    ],
+    ("Demand", "SO List by Part"): [
+        {"label": "Query By Part Number",
+         "prompts": [{"label": "Part Number", "column": "partnumber", "kind": TEXT}]},
     ],
     # The two Past Due Shipments reports are one group (GROUPS), each with
     # its own .rpt and one query.
@@ -413,6 +428,10 @@ QUERIES: dict[tuple[str, str], list[dict]] = {
                      _INCLUDE_CLOSED,
                      {"label": "Required Date", "column": "requireddate", "kind": DATE_RANGE}]}
     ],
+    ("Supply", "PO List By Part"): [
+        {"label": "Query By Part Number",
+        "prompts": [{"label": "Part Number", "column": "partnumber", "kind": TEXT}]}
+    ],
     ("Inventory", "Transaction Report"): [
         {"label": "Completions", "fixed": {"transactiontype": "CMP"}, "prompts": [_TRANSACTION_DATE]},
         {"label": "Kitting", "fixed": {"transactiontype": "KIT"}, "prompts": [_TRANSACTION_DATE]},
@@ -424,6 +443,40 @@ QUERIES: dict[tuple[str, str], list[dict]] = {
         {"label": "Query by Employee ID",
          "prompts": [{"label": "Employee ID", "column": "employeeid", "kind": TEXT}]},
         {"label": "Query by WO Number",
+         "prompts": [{"label": "WO Number", "column": "wonumber", "kind": TEXT}]},
+    ],
+    # Reports whose name says what they are listed "by" get one query on
+    # that column (one text box, wildcards allowed).
+    ("Demand", "SO List by Customer"): [
+        {"label": "By Customer ID",
+         "prompts": [{"label": "Customer ID", "column": "customerid", "kind": TEXT}]},
+    ],
+    ("Demand", "Open SO List by Part"): [
+        {"label": "By Part Number",
+         "prompts": [{"label": "Part Number", "column": "partnumber", "kind": TEXT}]},
+    ],
+    ("Supply", "PO List by Part Number"): [
+        {"label": "By Part Number",
+         "prompts": [{"label": "Part Number", "column": "partnumber", "kind": TEXT}]},
+    ],
+    ("Supply", "PO List by Supplier"): [
+        {"label": "By Supplier ID",
+         "prompts": [{"label": "Supplier ID", "column": "supplierid", "kind": TEXT}]},
+    ],
+    ("Supply", "PIP By Part Number"): [
+        {"label": "By Part Number",
+         "prompts": [{"label": "Part Number", "column": "partnumber", "kind": TEXT}]},
+    ],
+    ("Supply", "PIP By PO Number"): [
+        {"label": "By PO Number",
+         "prompts": [{"label": "PO Number", "column": "ponumber", "kind": TEXT}]},
+    ],
+    ("Shop", "Labor Distr By Employee"): [
+        {"label": "By Employee ID",
+         "prompts": [{"label": "Employee ID", "column": "employeeid", "kind": TEXT}]},
+    ],
+    ("Shop", "Labor Distr By WO"): [
+        {"label": "By WO Number",
          "prompts": [{"label": "WO Number", "column": "wonumber", "kind": TEXT}]},
     ],
 }
