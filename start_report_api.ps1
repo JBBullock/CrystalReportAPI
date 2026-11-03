@@ -60,11 +60,11 @@ if (-not $NoBuild) {
 
     Write-Host "Building image and starting service..." -ForegroundColor Cyan
     $compose=@('compose', '-f', 'Docker\docker-compose.yml', '--env-file', ".env")
-    docker @compose up -d --build
+    docker @compose up -d  --build
 } else {
     Write-Host "Starting service (no rebuild)..." -ForegroundColor Cyan
     $compose=@('compose', '-f', 'Docker\docker-compose.yml', '--env-file', ".env")
-    docker @compose up -d
+    docker @compose up -d 
 }
 if ($LASTEXITCODE -ne 0) { Fail "docker compose failed - see output above." }
   
