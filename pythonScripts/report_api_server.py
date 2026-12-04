@@ -5,8 +5,11 @@ HTTPS front door for report_service.render(). Stateless: a request comes in,
 a PDF (or an error) goes out, and nothing is stored.
 
     POST /render      X-API-Key: <key>
-        {"port": 5430, "menu": "Demand", "report": "Sales Order",
-         "filter": {"sonumber": 1234}}
+        {"port": 5430, "database": "zmrp", "menu": "Demand",
+         "report": "Sales Order", "filter": {"sonumber": 1234}}
+        database: the database ZMRP is logged into (optional for older
+        ZMRP builds: PG_DATABASE is used). Host, user and password are the
+        server's own (.env) and never come from a request.
         or, for a report with queries (reports_map.QUERIES):
         {"port": 5430, "menu": "Products", "report": "Part Cross Reference",
          "query": "Query By Part Number", "values": {"partnumber": "CA03*"}}
@@ -32,8 +35,9 @@ a PDF (or an error) goes out, and nothing is stored.
         -> {"status": "ok"}
 
 RUNNING
-    Set RPTCONVERT_API_KEY, PG_HOST, PG_DATABASE, PG_USER and PG_PASSWORD
-    (see report_service.py), generate a certificate with generate_cert.py,
+    Set RPTCONVERT_API_KEY, PG_HOST, PG_USER and PG_PASSWORD (PG_USER is
+    ZMRP's read-only zmrp_rpt login - see report_service.py), and
+    optionally PG_DATABASE, generate a certificate with generate_cert.py,
     then:  python report_api_server.py
     Listens on 0.0.0.0:8443; override with RPTCONVERT_API_HOST /
     RPTCONVERT_API_PORT, and the certificate paths with RPTCONVERT_API_CERT /
@@ -88,6 +92,7 @@ _AUTH = [Depends(_check_api_key)]
 
 class RenderRequest(BaseModel):
     port: int
+    database: Optional[str] = None   # None: PG_DATABASE (older ZMRP builds)
     menu: str
     report: str
     filter: dict[str, Any] = {}
@@ -110,6 +115,7 @@ def render(body: RenderRequest) -> Response:
     try:
         pdf = report_service.render(
             body.port, body.menu, body.report, body.filter, query=body.query, values=body.values,
+            database=body.database,
         )
     except report_service.ReportNotFound as exc:
         raise HTTPException(status_code=404, detail=exc.args[0]) from exc
@@ -129,4 +135,13 @@ if __name__ == "__main__":
             f"generate_cert.py first."
         )
 
-    uvicorn.run(app, host=HOST, port=PORT, ssl_certfile=CERT_FILE, ssl_keyfile=KEY_FILE)
+    # Keep an idle client connection open for this long (uvicorn's default
+    # is 5 s). ZMRP reuses one HTTPS connection per session; when the server
+    # drops it, the next report pays a new TCP + TLS connect - which took
+    # 10 s on 2026-12-04, because the host name resolves to several
+    # addresses and Windows spends ~2 s on each refused one before reaching
+    # the right one (see SecureZMRP's
+    # Claude outputs/Report_API_Speed_Options_2026-12-04.md).
+    keep_alive = int(os.environ.get("RPTCONVERT_KEEP_ALIVE_SECONDS", "300"))
+    uvicorn.run(app, host=HOST, port=PORT, ssl_certfile=CERT_FILE, ssl_keyfile=KEY_FILE,
+                timeout_keep_alive=keep_alive)

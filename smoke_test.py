@@ -77,6 +77,7 @@ def error_text(body: bytes) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render every report once through the report API.")
     parser.add_argument("--port", type=int, required=True, help="Postgres port of the database to render from")
+    parser.add_argument("--database", help="database name on that port (default: the server's PG_DATABASE)")
     parser.add_argument("--url", default="https://localhost:8443", help="the report API (default: https://localhost:8443)")
     parser.add_argument("--menu", help="only this menu, e.g. Products")
     parser.add_argument("--timeout", type=int, default=180, help="seconds to wait per report (default: 180)")
@@ -106,7 +107,8 @@ def main() -> int:
             started = time.time()
             status, body = call(
                 f"{base}/render", key,
-                {"port": args.port, "menu": menu, "report": name, "filter": {}},
+                {"port": args.port, "menu": menu, "report": name, "filter": {},
+                 **({"database": args.database} if args.database else {})},
                 args.timeout,
             )
             seconds = round(time.time() - started, 1)

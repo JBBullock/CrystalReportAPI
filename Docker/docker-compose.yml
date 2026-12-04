@@ -31,15 +31,20 @@ services:
 
       
       PG_HOST: "${PG_HOST:-johnaton}"
+      # Only for requests from ZMRP builds that don't send a database yet.
       PG_DATABASE: "${PG_DATABASE:-postgres}"
-      PG_USER: "${PG_USER:-postgres}"
+      # ZMRP's read-only, hidden report login (SecureZMRP
+      # Database/migrations/0008_report_server_login.sql) - not postgres.
+      PG_USER: "${PG_USER:-zmrp_rpt}"
       PG_PASSWORD: "${PG_PASSWORD:?set PG_PASSWORD in .env first}"
 
-      # The Postgres PORT is not set here: each request names the port of
-      # the database to render from, and host/database/user/password above
-      # are the same for all of them. Optionally list the ports the service
-      # may connect to (e.g. RPTCONVERT_ALLOWED_PORTS=5430,5431 in .env);
-      # empty = any port.
+      # The Postgres PORT and DATABASE are not set here: each request names
+      # the port and database ZMRP is logged into; host/user/password above
+      # are the same for all of them. Optionally list the ports and
+      # databases the service may connect to (RPTCONVERT_ALLOWED_PORTS /
+      # RPTCONVERT_ALLOWED_DATABASES in .env); empty = any.
+      RPTCONVERT_ALLOWED_DATABASES: "${RPTCONVERT_ALLOWED_DATABASES:-}"
+      RPTCONVERT_REQUIRE_DATABASE: "${RPTCONVERT_REQUIRE_DATABASE:-}"
       RPTCONVERT_ALLOWED_PORTS: "${RPTCONVERT_ALLOWED_PORTS:-5430,5431,5432,5433,5434,5435,5436,5437,5438,5439,5440,5441, 5442, 5443, 5444}"
     volumes:
       # TLS cert/key - generate these on the host first with

@@ -11,7 +11,10 @@
 //               "sqlPath":    "C:\\app\\SQLqueries\\SalesOrder.sql",
 //               "port":       5430,
 //               "filter":     {"sonumber": 1234, "orderdate": {">=": "2026-01-01"}},
-//               "parameters": {"CompanyName": "...", "QuantityDecimals": 2}
+//               "parameters": {"CompanyName": "...", "QuantityDecimals": 2},
+//               "logo":       {"path": "C:\app\config\company_logo.png",
+//                              "section": "Section2", "left": 120, "top": 120,
+//                              "width": 1920, "height": 0}      (optional)
 //             }
 //   stdout  exit code 0: the PDF bytes, and nothing else.
 //           exit code 1 or 2: one JSON object, {"error": "..."}.
@@ -25,13 +28,15 @@
 //
 // Postgres host, database, user and password come from this process's
 // environment (PG_HOST, PG_DATABASE, PG_USER, PG_PASSWORD). The port is the
-// only connection value taken from the request.
+// only connection value taken from the request. report_service.py sets
+// PG_DATABASE on this process alone, from the API request's database.
 //
 // FLOW (see Render)
 //   1. Load the .rpt.
 //      Replace calls to the legacy program's label function with plain
 //      text (see ReportFormulas.cs), and its alternate-row colour rule with
-//      a plain one (see ReportColors.cs).
+//      a plain one (see ReportColors.cs). Add the company logo when the
+//      request places one (see ReportLogo.cs).
 //   2. Read the report's .sql file: one query per Crystal table.
 //   3. Run each query against Postgres, narrowed by the filter.
 //   4. Hand the rows to Crystal.
@@ -66,6 +71,8 @@ namespace CrystalReportWrapper
         // Parameter name -> value, matched to the report's own parameters by name.
         public Dictionary<string, JsonElement> Parameters =
             new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
+        // Where to put the company logo; null = no logo. See ReportLogo.cs.
+        public LogoPlacement Logo;
     }
 
     /// <summary>The caller asked for something this report cannot do (exit code 2).</summary>
@@ -131,6 +138,8 @@ namespace CrystalReportWrapper
                 ReportFormulas.ReplaceLegacyFunctions(report);
                 // ...and so does the alternate-row shading rule.
                 ReportColors.ReplaceLegacyColorRules(report, request.Parameters);
+                // The legacy forms have no logo; add it in memory.
+                ReportLogo.Apply(report, request.Logo);
                 List<string> tableNames = TableNames(report);
 
                 // 2. One query per table, from the report's .sql file.
@@ -186,8 +195,39 @@ namespace CrystalReportWrapper
                         request.Parameters[p.Name] = p.Value.Clone();
                     }
                 }
+                if (root.TryGetProperty("logo", out JsonElement logo) && logo.ValueKind == JsonValueKind.Object)
+                {
+                    request.Logo = ReadLogo(logo);
+                }
                 return request;
             }
+        }
+
+        /// <summary>The request's "logo" object. A malformed one is a bad request.</summary>
+        internal static LogoPlacement ReadLogo(JsonElement logo)
+        {
+            return new LogoPlacement
+            {
+                Path = RequiredString(logo, "path"),
+                Section = RequiredString(logo, "section"),
+                Left = OptionalTwips(logo, "left"),
+                Top = OptionalTwips(logo, "top"),
+                Width = OptionalTwips(logo, "width"),
+                Height = OptionalTwips(logo, "height"),
+            };
+        }
+
+        private static int OptionalTwips(JsonElement root, string name)
+        {
+            if (!root.TryGetProperty(name, out JsonElement value) || value.ValueKind == JsonValueKind.Null)
+            {
+                return 0;
+            }
+            if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out int twips) || twips < 0)
+            {
+                throw new ArgumentException("logo '" + name + "' must be a whole number of twips, 0 or more.");
+            }
+            return twips;
         }
 
         private static string RequiredString(JsonElement root, string name)
@@ -419,7 +459,7 @@ namespace CrystalReportWrapper
         /// field-definition (.ttx) source, which no longer exists. Without the
         /// second, Export fails with a logon error.
         /// </summary>
-        private static void BindData(ReportDocument report, DataSet data)
+        internal static void BindData(ReportDocument report, DataSet data)
         {
             report.SetDataSource(data);
             foreach (CrystalTable table in report.Database.Tables)
@@ -586,7 +626,7 @@ namespace CrystalReportWrapper
         // Step 6: export
         // ====================================================================
 
-        private static byte[] ExportPdf(ReportDocument report)
+        internal static byte[] ExportPdf(ReportDocument report)
         {
             using (Stream exported = report.ExportToStream(ExportFormatType.PortableDocFormat))
             using (var buffer = new MemoryStream())

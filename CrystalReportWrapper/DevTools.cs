@@ -104,6 +104,13 @@ namespace CrystalReportWrapper
     {
         internal static int Run(string[] args)
         {
+            // --inspect-layout / --preview: logo placement (DevPreview.cs).
+            int preview = DevPreview.TryRun(args);
+            if (preview >= 0)
+            {
+                return preview;
+            }
+
             string reportPath = null;
             string sqlOutDir = null;
             bool inspect = false;

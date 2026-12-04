@@ -78,3 +78,6 @@ C:\Users\jbullock\PycharmProjects\RPT Convert-Copy\RPTConvert\CrystalReportWrapp
 C:\Users\jbullock\PycharmProjects\RPT Convert-Copy\RPTConvert\CrystalReportWrapper\obj\Release\net48\CrystalR.6998ACD3.Up2Date
 C:\Users\jbullock\PycharmProjects\RPT Convert-Copy\RPTConvert\CrystalReportWrapper\obj\Release\net48\CrystalReportWrapper.exe
 C:\Users\jbullock\PycharmProjects\RPT Convert-Copy\RPTConvert\CrystalReportWrapper\obj\Release\net48\CrystalReportWrapper.pdb
+C:\Users\jbullock\AppData\Local\Temp\claude\s\522655197098\scratchpad\wrapperbuild\CrystalReportWrapper.exe.config
+C:\Users\jbullock\AppData\Local\Temp\claude\s\522655197098\scratchpad\wrapperbuild\CrystalReportWrapper.exe
+C:\Users\jbullock\AppData\Local\Temp\claude\s\522655197098\scratchpad\wrapperbuild\CrystalReportWrapper.pdb

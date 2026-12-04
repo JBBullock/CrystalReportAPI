@@ -33,6 +33,8 @@ Nothing is written to disk and nothing is kept between requests.
 - **stderr**: diagnostics only
 - **exit code**: 0 rendered, 1 failed, 2 bad request (a malformed filter, or a filter column no table in the report has)
 - **environment**: `PG_HOST`, `PG_DATABASE`, `PG_USER`, `PG_PASSWORD`. The port comes from the request.
+  `report_service.py` sets `PG_DATABASE` on each worker's own environment from the API request's
+  `database`; `PG_USER` is ZMRP's read-only `zmrp_rpt` service login.
 
 ## Build
 

@@ -348,7 +348,7 @@ namespace CrystalReportWrapper
         }
 
         /// <summary>Every Area of a RAS ReportDefinition, whatever members this runtime names them by.</summary>
-        private static List<object> Areas(dynamic definition)
+        internal static List<object> Areas(dynamic definition)
         {
             var areas = new List<object>();
             foreach (string member in AreaMembers)

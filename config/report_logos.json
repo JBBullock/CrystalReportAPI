@@ -1,0 +1,19 @@
+{
+  "_comment": [
+    "Company logo on the order forms - read by pythonScripts/report_service.py, drawn by CrystalReportWrapper/ReportLogo.cs.",
+    "image: file in this config folder (or set RPTCONVERT_LOGO_IMAGE to a full path). Use a white-backed PNG: Crystal may draw transparency as black.",
+    "reports: .rpt file -> where the logo goes. section = the Crystal section name (Section2, ...); left/top/width/height in twips (1440 = 1 inch); height 0 keeps the image's aspect ratio.",
+    "Find a free spot:  CrystalReportWrapper.exe --report reports/X.rpt --inspect-layout",
+    "Check it by eye:   CrystalReportWrapper.exe --report reports/X.rpt --preview out/x.pdf --logo config/company_logo.png --logo-section Section2 --logo-left 120 --logo-top 120 --logo-width 1920",
+    "A report not listed here renders without a logo. Restart the service after editing this file."
+  ],
+  "image": "company_logo.png",
+  "reports": {
+    "SalesOrder.rpt":      {"section": "Section2", "left": 120,  "top": 120, "width": 1920, "height": 0},
+    "Quotation.rpt":       {"section": "Section2", "left": 120,  "top": 120, "width": 1800, "height": 0},
+    "Acknowledgement.rpt": {"section": "Section2", "left": 120,  "top": 120, "width": 1680, "height": 0},
+    "PurchaseOrder.rpt":   {"section": "Section3", "left": 120,  "top": 120, "width": 1920, "height": 0},
+    "CreditMemo.rpt":      {"section": "Section3", "left": 120,  "top": 120, "width": 2040, "height": 0},
+    "Invoice.rpt":         {"section": "Section3", "left": 1920, "top": 120, "width": 1800, "height": 0}
+  }
+}
